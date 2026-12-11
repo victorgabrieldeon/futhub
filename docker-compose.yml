@@ -1,3 +1,27 @@
+# Ambiente local: `pnpm dev` (docker compose up --watch). Caddy publica só loopback:80.
+# Compose Watch sincroniza apps/ e packages/ no container.
+
+x-app: &app
+  image: futhub-dev
+  build:
+    context: .
+    target: build
+  volumes:
+    # Os scripts `dev` leem ../../.env com node --env-file; `environment` abaixo tem precedência.
+    - './.env:/app/.env:ro'
+
+# Dependência nova muda o lockfile: reconstrói a imagem.
+x-watch-deps: &watch-deps
+  action: rebuild
+  path: pnpm-lock.yaml
+
+x-watch-packages: &watch-packages
+  action: sync+exec
+  path: ./packages
+  target: /app/packages
+  exec:
+    command: pnpm --filter './packages/*' build
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -24,44 +48,86 @@ services:
       - minio-data:/data
 
   api:
-    build: .
-    command: sh -c 'pnpm --filter @futhub/database db:migrate && pnpm --filter @futhub/api start'
+    <<: *app
+    command: sh -c 'pnpm --filter @futhub/database db:migrate && pnpm --filter @futhub/api dev'
     environment:
-      API_INTERNAL_TOKEN: ${API_INTERNAL_TOKEN:?API_INTERNAL_TOKEN is required}
-      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:?ADMIN_API_TOKEN is required}
       API_PORT: 3000
       DATABASE_URL: postgresql://futhub:futhub@postgres:5432/futhub
-      # Bot token lets the admin manage the bot's Discord application emojis.
-      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
-      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
-      MINIO_BUCKET: futhub-card-images
-      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://s3.futhub.localhost}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      MINIO_PUBLIC_URL: http://s3.futhub.localhost
       MINIO_USE_SSL: 'false'
+      PLAYER_APP_URL: http://play.futhub.localhost
+      PLAYER_DISCORD_REDIRECT_URI: http://play.futhub.localhost/v1/auth/player/discord/callback
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/health >/dev/null || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
     depends_on:
       postgres:
         condition: service_healthy
       minio:
         condition: service_started
+    develop:
+      watch:
+        - *watch-packages
+        - action: sync
+          path: ./apps/api
+          target: /app/apps/api
+        - *watch-deps
 
   admin:
-    build: .
-    command: pnpm --filter @futhub/admin start
+    <<: *app
+    command: pnpm --filter @futhub/admin dev
     environment:
       ADMIN_API_URL: http://api:3000
-      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:?ADMIN_API_TOKEN is required}
-      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
-      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
-      ADMIN_DISCORD_REDIRECT_URI: ${ADMIN_DISCORD_REDIRECT_URI:-}
-      ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-}
-      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
-      PORT: 3000
     depends_on:
       api:
-        condition: service_started
+        condition: service_healthy
+    develop:
+      watch:
+        - *watch-packages
+        - action: sync
+          path: ./apps/admin
+          target: /app/apps/admin
+        - *watch-deps
+
+  play:
+    <<: *app
+    command: pnpm --filter @futhub/play dev
+    environment:
+      PLAYER_API_URL: http://api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    develop:
+      watch:
+        - *watch-packages
+        - action: sync
+          path: ./apps/play
+          target: /app/apps/play
+        - *watch-deps
+
+  discord-bot:
+    <<: *app
+    profiles: ['discord']
+    command: pnpm --filter @futhub/discord-bot dev
+    environment:
+      API_BASE_URL: http://api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    develop:
+      watch:
+        - *watch-packages
+        - action: sync
+          path: ./apps/discord-bot
+          target: /app/apps/discord-bot
+        - *watch-deps
 
   caddy:
     image: caddy:2.8.4-alpine
@@ -70,25 +136,10 @@ services:
     ports:
       - '127.0.0.1:80:80'
     depends_on:
-      minio:
-        condition: service_started
-      api:
-        condition: service_started
-      admin:
-        condition: service_started
-
-  discord-bot:
-    profiles: ['discord']
-    build: .
-    command: pnpm --filter @futhub/discord-bot start
-    environment:
-      API_BASE_URL: http://api:3000
-      API_INTERNAL_TOKEN: ${API_INTERNAL_TOKEN:?API_INTERNAL_TOKEN is required}
-      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
-      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
-    depends_on:
-      api:
-        condition: service_started
+      - minio
+      - api
+      - admin
+      - play
 
 volumes:
   postgres-data:

@@ -13,3 +13,7 @@ http://s3.futhub.localhost {
 http://s3console.futhub.localhost {
 	reverse_proxy minio:9001
 }
+
+http://play.futhub.localhost {
+	reverse_proxy play:3001
+}

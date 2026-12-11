@@ -11,17 +11,12 @@ FutHub é construído em público. Bugs, ideias, documentação e código são c
 
 ## Ambiente local
 
-Pré-requisitos: Docker, cluster Kubernetes local, DevSpace 6.3.21+, Node.js 22 e Corepack.
+Veja [Desenvolvimento local](README.md#desenvolvimento-local). Resumo:
 
 ```bash
 corepack enable
-pnpm dev:devspace
-```
-
-DevSpace constrói imagem local, aplica manifests Kubernetes, inicia PostgreSQL e MinIO, aplica migrations e conecta sync/logs dos pods de todas as aplicações: API, admin, player, bot do Discord e Caddy. O bot exige `DISCORD_TOKEN` e `DISCORD_CLIENT_ID` no `.env`. Para encerrar:
-
-```bash
-pnpm dev:devspace:down
+pnpm dev       # sobe tudo com Docker Compose em http://*.futhub.localhost
+pnpm dev:down  # encerra
 ```
 
 ## Mudanças de código
