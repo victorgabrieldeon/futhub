@@ -2,8 +2,6 @@
 
 Sistema de futebol para criar times e disputar ligas.
 
-> Documentação: [victorgabrieldeon.github.io/futhub](https://victorgabrieldeon.github.io/futhub/)
-
 ## Stack
 
 - Node.js 22 + TypeScript strict
@@ -30,25 +28,30 @@ packages/
 
 ## Desenvolvimento local
 
-Pré-requisitos: Docker e [Tilt](https://docs.tilt.dev/install.html). Node.js e dependências JavaScript ficam dentro da imagem de desenvolvimento; não é preciso executar `pnpm install` para subir ambiente.
+Pré-requisitos: Docker com Compose 2.32+ e Node.js 22 (só para o script que prepara `.env`). Dependências JavaScript ficam na imagem; não é preciso `pnpm install` para subir o ambiente.
 
 ```bash
 corepack enable
-pnpm dev:tilt
+pnpm dev
 ```
 
-`Tiltfile` cria `.env` a partir de `.env.example` quando necessário e gera `API_INTERNAL_TOKEN` local. Sobe PostgreSQL, aplica migrations e inicia API. Mudanças em `apps/` e `packages/` são sincronizadas no container; API recompila em modo watch.
+`pnpm dev` cria `.env` a partir de `.env.example` quando necessário, gera tokens locais e roda `docker compose up --build --watch`. Sobe PostgreSQL, MinIO, API (aplica migrations), painel e player. Mudanças em `apps/` e `packages/` são sincronizadas nos containers pelo Compose Watch; mudança no `pnpm-lock.yaml` reconstrói a imagem.
 
-PostgreSQL, API, painel e MinIO não publicam portas próprias. Caddy publica somente loopback:
+Nenhum serviço publica porta própria. Caddy publica só loopback:
 
 ```bash
 http://admin.futhub.localhost
+http://play.futhub.localhost
 http://api.futhub.localhost
 http://s3.futhub.localhost
 http://s3console.futhub.localhost
 ```
 
-Abra painel Tilt para logs e estado dos resources. `discord-bot` inicia manualmente pelo painel depois de preencher `DISCORD_TOKEN` e `DISCORD_CLIENT_ID` em `.env`.
+O bot do Discord fica no profile `discord`; depois de preencher `DISCORD_TOKEN` e `DISCORD_CLIENT_ID` em `.env`:
+
+```bash
+docker compose --profile discord up --build --watch
+```
 
 Ao iniciar, o bot sobe para a aplicação do Discord os emojis de `apps/discord-bot/assets/emojis/*.svg` que ainda não existirem; eles aparecem no painel em **Emojis do bot**. No código, use `EMOJI.<nome>` de `apps/discord-bot/src/core/emojis.ts`. Para publicar sem subir o bot, ou recriar após editar um SVG:
 
@@ -65,14 +68,14 @@ Times, coleções e packs com imagem também viram emojis da aplicação (`tm_*`
 Para encerrar:
 
 ```bash
-pnpm dev:tilt:down
+pnpm dev:down
 ```
 
 ## Comandos
 
 ```bash
-pnpm dev:tilt
-pnpm dev:tilt:down
+pnpm dev
+pnpm dev:down
 pnpm check
 pnpm format
 pnpm build
