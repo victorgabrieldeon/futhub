@@ -415,7 +415,7 @@ export async function storeResponse(
     ],
     components: [
       new Container()
-        .setColor(tab === 'packs' ? '#8b1d3d' : '#176b5b')
+        .setColor(tab === 'packs' ? '#9333ea' : '#a8f500')
         .setComponents(
           tabs,
           ...(packs

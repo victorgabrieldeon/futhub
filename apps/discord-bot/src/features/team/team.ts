@@ -89,7 +89,7 @@ export async function teamResponse(session: TeamSession, notice?: string, view: 
         .setDescription('Painel visual do time FutHub')
         .setFile('buffer', image),
     ],
-    components: [new Container().setColor('#16785b').setComponents(...components)],
+    components: [new Container().setColor('#a8f500').setComponents(...components)],
     allowedMentions: noMentions,
   };
 }
@@ -205,7 +205,7 @@ async function matchResponse(session: TeamSession, notice?: string) {
     ],
     components: [
       new Container()
-        .setColor('#16785b')
+        .setColor('#a8f500')
         .setComponents(
           tabMenu(session),
           new MediaGallery().addItems(
@@ -253,7 +253,7 @@ async function homeResponse(session: TeamSession, notice?: string) {
         .setDescription('Painel do clube FutHub')
         .setFile('buffer', await hubImage(data)),
     ],
-    components: [new Container().setColor('#16785b').setComponents(...components)],
+    components: [new Container().setColor('#a8f500').setComponents(...components)],
     allowedMentions: noMentions,
   };
 }
@@ -296,7 +296,7 @@ async function leagueResponse(session: TeamSession, notice?: string, searchTick?
     outcome?.color ??
     (divisionColor && /^#[0-9a-f]{6}$/.test(divisionColor)
       ? Number.parseInt(divisionColor.slice(1), 16)
-      : '#16785b');
+      : '#a8f500');
   return {
     flags: 32768 | (session.ephemeral ? 64 : 0),
     ...(image

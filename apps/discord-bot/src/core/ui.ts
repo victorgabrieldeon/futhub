@@ -21,14 +21,14 @@ import { noMentions } from './responses.js';
  * `format.ts`. Toda resposta nova deve sair daqui para o bot falar uma língua só.
  */
 export const COLOR = {
-  brand: '#1f9d55',
-  gold: '#e3a72f',
-  store: '#8b1d3d',
-  market: '#176b5b',
-  info: '#3b82f6',
-  danger: '#e5484d',
-  warning: '#f59e0b',
-  neutral: '#2b2d31',
+  brand: '#a8f500',
+  gold: '#ffd02f',
+  store: '#9333ea',
+  market: '#a8f500',
+  info: '#38bdf8',
+  danger: '#ff3b5c',
+  warning: '#ff9f1c',
+  neutral: '#1f1f27',
 } as const;
 
 export const COMPONENTS_V2 = 32768;

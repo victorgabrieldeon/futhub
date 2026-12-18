@@ -79,8 +79,8 @@ const has = (definition: Definition, token: string) =>
 
 function header(title: string, subtitle: string): (TextLayer | RectLayer)[] {
   return [
-    rect({ x: 40, y: 36, w: 120, h: 34, fill: '#F5F5F5', radius: 6 }),
-    label({ x: 40, y: 44, w: 120, text: 'FUTHUB', size: 16, color: '#111111', align: 'center' }),
+    rect({ x: 40, y: 36, w: 120, h: 34, fill: '#A8F500', radius: 6 }),
+    label({ x: 40, y: 44, w: 120, text: 'FUTHUB', size: 16, color: '#0D0D10', align: 'center' }),
     label({ x: 40, y: 88, w: 820, text: title, size: 46, uppercase: true }),
     label({
       x: 760,
@@ -89,10 +89,10 @@ function header(title: string, subtitle: string): (TextLayer | RectLayer)[] {
       text: subtitle,
       size: 16,
       weight: 600,
-      color: '#9E9EA0',
+      color: '#C8C8D4',
       align: 'right',
     }),
-    rect({ x: 40, y: 150, w: 1120, h: 3, fill: '#F5F5F5', radius: 0 }),
+    rect({ x: 40, y: 150, w: 1120, h: 3, fill: '#A8F500', radius: 0 }),
   ];
 }
 
@@ -161,13 +161,20 @@ function listPreset(definition: Definition, source: string): ImagePreset | null 
         id: 'missoes',
         width: 1200,
         height: 720,
-        background: '#111111',
+        background: '#0D0D10',
         layers: [
           ...header('Missões', '{userName}'),
           grid(
             'missions',
             [
-              rect({ w: 1120, h: 92, fill: '#1C1C1E', radius: 14 }),
+              rect({
+                w: 1120,
+                h: 92,
+                fill: '#15151A',
+                stroke: '#FFFFFF',
+                strokeWidth: 1,
+                radius: 14,
+              }),
               label({
                 x: 24,
                 y: 16,
@@ -175,19 +182,19 @@ function listPreset(definition: Definition, source: string): ImagePreset | null 
                 text: '{cadence}',
                 size: 16,
                 weight: 600,
-                color: '#9E9EA0',
+                color: '#B967FF',
                 uppercase: true,
               }),
               label({ x: 24, y: 42, w: 720, text: '{title}', size: 28 }),
               label({ x: 780, y: 16, w: 316, text: '{progress}/{goal}', size: 26, align: 'right' }),
-              rect({ x: 836, y: 58, w: 260, h: 12, fill: '#2E2E32', radius: 6 }),
+              rect({ x: 836, y: 58, w: 260, h: 12, fill: '#2A2A34', radius: 6 }),
               rect({
                 x: 836,
                 y: 58,
                 w: 260,
                 h: 12,
-                fill: '#55E8FF',
-                fill2: '#0D7BD8',
+                fill: '#B967FF',
+                fill2: '#9333EA',
                 radius: 6,
                 progress: '{percent}',
               }),
@@ -210,13 +217,13 @@ function listPreset(definition: Definition, source: string): ImagePreset | null 
           .slice(0, 32) || 'lista',
       width: 1200,
       height: 520,
-      background: '#111111',
+      background: '#0D0D10',
       layers: [
         ...header(list.description, '{userName}'),
         grid(source, [
-          rect({ w: 360, h: 140, fill: '#1C1C1E' }),
+          rect({ w: 360, h: 140, fill: '#15151A', stroke: '#2E2E38', strokeWidth: 2 }),
           label({ x: 24, y: 28, w: 312, text: fields[0] ?? '{index}', size: 26 }),
-          label({ x: 24, y: 76, w: 312, text: fields[1] ?? '', size: 34, color: '#55E8FF' }),
+          label({ x: 24, y: 76, w: 312, text: fields[1] ?? '', size: 34, color: '#A8F500' }),
         ]),
       ],
     },
@@ -234,10 +241,10 @@ export function imagePresets(definition: Definition): ImagePreset[] {
         id: 'banner',
         width: 1200,
         height: 400,
-        background: '#0B1220',
+        background: '#0D0D10',
         layers: [
-          rect({ w: 1200, h: 400, fill: '#0D7BD8', fill2: '#04163A', radius: 0 }),
-          rect({ x: 820, y: -120, w: 520, h: 520, fill: '#55E8FF', radius: 260, opacity: 0.12 }),
+          rect({ w: 1200, h: 400, fill: '#1A1326', fill2: '#0D0D10', radius: 0 }),
+          rect({ x: 820, y: -120, w: 520, h: 520, fill: '#A8F500', radius: 260, opacity: 0.12 }),
           picture({ x: 64, y: 100, w: 200, h: 200, radius: 100 }),
           label({ x: 300, y: 110, w: 820, text: '{userName}', size: 64, uppercase: true }),
           label({
@@ -251,7 +258,7 @@ export function imagePresets(definition: Definition): ImagePreset[] {
                 : definition.label,
             size: 34,
             weight: 600,
-            color: '#55E8FF',
+            color: '#A8F500',
           }),
         ],
       },

@@ -152,9 +152,9 @@ export type Outcome = Moment & Readonly<{ label: string }>;
 /** Resultado de quem fez `own` gols contra `other`: rótulo, faixa do quadro e cor. */
 export function outcome(own: number, other: number): Outcome {
   if (own > other)
-    return { label: 'Vitória', banner: h1(`${EMOJI.trofeu} VITÓRIA!`), color: '#1f9d55' };
-  if (own === other) return { label: 'Empate', banner: h1('🤝 EMPATE'), color: '#f59e0b' };
-  return { label: 'Derrota', banner: h1('💔 DERROTA'), color: '#e5484d' };
+    return { label: 'Vitória', banner: h1(`${EMOJI.trofeu} VITÓRIA!`), color: '#a8f500' };
+  if (own === other) return { label: 'Empate', banner: h1('🤝 EMPATE'), color: '#ff9f1c' };
+  return { label: 'Derrota', banner: h1('💔 DERROTA'), color: '#ff3b5c' };
 }
 
 /** O lance da vez vira o destaque do quadro: gol, cartão ou o placar final. */
@@ -165,10 +165,10 @@ function momentOf(
 ): Moment | undefined {
   if (event.type === 'goal') {
     const scorer = event.homeGoals > (previous?.homeGoals ?? 0) ? match.home : match.away;
-    return { banner: h1(`${EMOJI.gol} GOOOOL DO ${scorer.name.toUpperCase()}!`), color: '#e3a72f' };
+    return { banner: h1(`${EMOJI.gol} GOOOOL DO ${scorer.name.toUpperCase()}!`), color: '#ffd02f' };
   }
   if (event.type === 'red_card')
-    return { banner: h2(`${EMOJI.cartao_vermelho} CARTÃO VERMELHO!`), color: '#e5484d' };
+    return { banner: h2(`${EMOJI.cartao_vermelho} CARTÃO VERMELHO!`), color: '#ff3b5c' };
   if (event.type === 'fulltime') return outcome(event.homeGoals, event.awayGoals);
   return undefined;
 }

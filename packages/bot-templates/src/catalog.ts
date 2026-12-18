@@ -262,13 +262,13 @@ const card = (color: string, ...components: Child[]): Template => ({
 });
 
 const color = {
-  brand: '#1F9D55',
-  gold: '#E3A72F',
-  store: '#8B1D3D',
-  market: '#176B5B',
-  info: '#3B82F6',
-  danger: '#E5484D',
-  neutral: '#4E5058',
+  brand: '#A8F500',
+  gold: '#FFD02F',
+  store: '#9333EA',
+  market: '#A8F500',
+  info: '#38BDF8',
+  danger: '#FF3B5C',
+  neutral: '#1F1F27',
 };
 
 // Register new response contexts here, then call `botResponse(key, data)` from the bot command.

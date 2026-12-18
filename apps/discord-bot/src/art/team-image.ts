@@ -21,6 +21,9 @@ import {
   badge,
   bar,
   box,
+  brush,
+  burstLines,
+  chalkUnderline,
   crop,
   display,
   fit,
@@ -53,7 +56,7 @@ const COMPACT_HEIGHT = H;
 const LINEUP_HEIGHT = 820;
 const MARGIN = 34;
 const RIGHT = WIDTH - MARGIN;
-const NEON = INK.success;
+const NEON = INK.lime;
 const GOLD = INK.gold;
 const LINEUP_CARD = 100;
 const titles: Record<TeamImageTab, string> = {
@@ -106,12 +109,15 @@ function label(context: Ctx, x: number, y: number, value: string, icon: Icon, co
   write(context, value.toUpperCase(), x + 46, y + 1, mono(12, 500), INK.body, 'left', 2);
 }
 
-/** Estado vazio de uma aba de grade: painel largo, ilustração apagada e uma frase. */
+/** Estado vazio de uma aba de grade: painel com borda giz, ilustração e título brush. */
 function empty(context: Ctx, title: string, caption: string, art: (context: Ctx) => void) {
   raised(context, MARGIN, 126, RIGHT - MARGIN, 518);
   art(context);
-  write(context, title, WIDTH / 2, 430, display(56, 700), INK.white, 'center');
-  write(context, caption, WIDTH / 2, 480, ui(18), INK.body, 'center');
+  const titleW = write(context, title, WIDTH / 2, 424, brush(44), INK.white, 'center');
+  burstLines(context, WIDTH / 2 - titleW / 2 - 22, 424, 24, NEON, 'left');
+  burstLines(context, WIDTH / 2 + titleW / 2 + 22, 424, 24, NEON, 'right');
+  chalkUnderline(context, WIDTH / 2 - titleW * 0.42, 454, titleW * 0.84, NEON);
+  write(context, caption, WIDTH / 2, 496, ui(18, 500), INK.body, 'center');
 }
 
 /** Linha de apoio abaixo do cabeçalho: contagem grande à esquerda e detalhe mono à direita. */
@@ -126,9 +132,9 @@ function summary(context: Ctx, count: string, detail: string, right?: string) {
 function turf(context: Ctx, x: number, y: number, w: number, h: number): void {
   box(context, x, y, w, h, 14);
   context.fillStyle = gradient(context, x, y, x, y + h, [
-    [0, '#0a1a11'],
-    [0.5, '#0c2014'],
-    [1, '#07130c'],
+    [0, '#14151c'],
+    [0.5, '#191b24'],
+    [1, '#101117'],
   ]);
   context.fill();
   context.save();
@@ -136,17 +142,17 @@ function turf(context: Ctx, x: number, y: number, w: number, h: number): void {
   context.clip();
   const stripes = 10;
   for (let index = 0; index < stripes; index += 2) {
-    context.fillStyle = 'rgba(255,255,255,0.018)';
+    context.fillStyle = 'rgba(255,255,255,0.022)';
     context.fillRect(x, y + (index * h) / stripes, w, h / stripes);
   }
-  glow(context, x + w / 2, y + h / 2, w * 0.55, NEON, 0.1);
+  glow(context, x + w / 2, y + h / 2, w * 0.55, NEON, 0.08);
   const inset = 18;
   const left = x + inset;
   const top = y + inset;
   const width = w - inset * 2;
   const height = h - inset * 2;
-  context.strokeStyle = alpha(NEON, 0.24);
-  context.lineWidth = 1.6;
+  context.strokeStyle = alpha(NEON, 0.34);
+  context.lineWidth = 1.8;
   context.strokeRect(left, top, width, height);
   context.beginPath();
   context.moveTo(left, top + height / 2);
@@ -156,8 +162,8 @@ function turf(context: Ctx, x: number, y: number, w: number, h: number): void {
   context.arc(left + width / 2, top + height / 2, Math.min(width, height) * 0.12, 0, Math.PI * 2);
   context.stroke();
   context.beginPath();
-  context.arc(left + width / 2, top + height / 2, 3, 0, Math.PI * 2);
-  context.fillStyle = alpha(NEON, 0.4);
+  context.arc(left + width / 2, top + height / 2, 3.5, 0, Math.PI * 2);
+  context.fillStyle = alpha(NEON, 0.55);
   context.fill();
   for (const [edge, direction] of [
     [top, 1],
@@ -168,8 +174,8 @@ function turf(context: Ctx, x: number, y: number, w: number, h: number): void {
   }
   context.restore();
   box(context, x, y, w, h, 14);
-  context.strokeStyle = alpha(NEON, 0.22);
-  context.lineWidth = 1.5;
+  context.strokeStyle = 'rgba(255,255,255,0.32)';
+  context.lineWidth = 1.8;
   context.stroke();
 }
 
@@ -177,11 +183,11 @@ function vacancy(context: Ctx, position: string, x: number, y: number, w: number
   const h = w * CARD_RATIO;
   const unit = w / LINEUP_CARD;
   box(context, x - w / 2, y - h / 2, w, h, 10);
-  context.fillStyle = 'rgba(4, 10, 7, 0.7)';
+  context.fillStyle = 'rgba(13, 13, 17, 0.78)';
   context.fill();
   context.setLineDash([5, 5]);
-  context.strokeStyle = alpha(NEON, 0.35);
-  context.lineWidth = 1.5;
+  context.strokeStyle = alpha(NEON, 0.45);
+  context.lineWidth = 1.6;
   context.stroke();
   context.setLineDash([]);
   write(
@@ -190,7 +196,7 @@ function vacancy(context: Ctx, position: string, x: number, y: number, w: number
     x,
     y - 6 * unit,
     display(32 * unit, 700),
-    alpha(INK.white, 0.7),
+    alpha(INK.white, 0.8),
     'center',
   );
   write(context, 'VAGO', x, y + 24 * unit, mono(10 * unit, 600), INK.mute, 'center', 2);
@@ -261,10 +267,10 @@ function tactic(context: Ctx, current: TeamResponse['tactic'], x: number, y: num
   options.forEach(([key, title], index) => {
     const cx = x + index * (width + gap);
     const active = key === current;
-    box(context, cx, y, width, 38, 8);
-    context.fillStyle = active ? alpha(NEON, 0.16) : 'rgba(0,0,0,0.3)';
+    box(context, cx, y, width, 38, 10);
+    context.fillStyle = active ? NEON : 'rgba(20, 20, 26, 0.85)';
     context.fill();
-    context.strokeStyle = active ? alpha(NEON, 0.7) : 'rgba(255,255,255,0.08)';
+    context.strokeStyle = active ? NEON : 'rgba(255,255,255,0.16)';
     context.lineWidth = active ? 1.5 : 1;
     context.stroke();
     fit(
@@ -274,9 +280,9 @@ function tactic(context: Ctx, current: TeamResponse['tactic'], x: number, y: num
       y + 20,
       width - 12,
       18,
-      active ? NEON : INK.mute,
+      active ? INK.canvas : INK.body,
       'center',
-      600,
+      700,
     );
   });
 }
@@ -419,7 +425,7 @@ async function inventory(context: Ctx, team: TeamResponse, sale: boolean): Promi
     const [title, hint] = sale
       ? ['NENHUM JOGADOR À VENDA', 'Titulares, favoritos e o capitão não podem ser vendidos.']
       : ['NENHUM JOGADOR NESTA PÁGINA', 'Abra packs ou contrate no mercado.'];
-    empty(context, title, hint, (ctx) => crowd(ctx, WIDTH / 2, 360, 'rgba(30, 44, 37, 0.9)'));
+    empty(context, title, hint, (ctx) => crowd(ctx, WIDTH / 2, 354, 'rgba(42, 42, 54, 0.92)'));
     return;
   }
   await Promise.all(items.map((card) => cardArt(card.imageUrl)));
@@ -509,8 +515,8 @@ async function packs(context: Ctx, team: TeamResponse): Promise<void> {
     total ? `${fmt(total)} PARA ABRIR` : undefined,
   );
   if (team.packs.length === 0) {
-    empty(context, 'VOCÊ NÃO POSSUI PACKS', 'Compre na loja ou ganhe completando missões.', (ctx) =>
-      pack(ctx, WIDTH / 2, 268, 96, 136, false),
+    empty(context, 'NENHUM PACK FECHADO', 'Compre na loja ou ganhe completando missões.', (ctx) =>
+      pack(ctx, WIDTH / 2, 268, 114, 158, false),
     );
     return;
   }
@@ -549,7 +555,7 @@ async function packs(context: Ctx, team: TeamResponse): Promise<void> {
     const width = context.measureText(quantity).width + 30;
     const pillY = y + (tall ? 446 : 212);
     box(context, cx - width / 2, pillY - 16, width, 32, 16);
-    context.fillStyle = GOLD;
+    context.fillStyle = NEON;
     context.fill();
     write(context, quantity, cx, pillY + 1, display(26, 700), INK.canvas, 'center');
   });

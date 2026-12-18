@@ -159,7 +159,7 @@ test('gol vira destaque dourado e segura mais na tela', async () => {
   const frame = await testMatchResponse(match, { revealed: 2 });
   const goal = JSON.stringify(frame.components[0]?.toJSON());
   assert.match(goal, /attachment:\/\/partida-2\.png/);
-  assert.match(goal, /"accent_color":14919471/);
+  assert.match(goal, /"accent_color":16764975/);
   assert.match(JSON.stringify(frame.files[0]), /partida-2\.png/);
   // Tensão antes do gol, intervalo na virada dos 45' e o gol segurando mais na tela.
   assert.deepEqual(matchFrames(match), [
