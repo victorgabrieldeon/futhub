@@ -12,14 +12,19 @@ import {
   alpha,
   backdrop,
   box,
+  brush,
+  burstLines,
   canvas,
+  chalkUnderline,
   crop,
+  crown,
   display,
   eyebrow,
   glow,
   gradient,
   masthead,
   mono,
+  paintSwipe,
   pill,
   png,
   raised,
@@ -39,10 +44,10 @@ type PacksImage = Readonly<{
 }>;
 
 /**
- * Vitrine de packs da /loja: noite de estádio do FutHub, um painel por pack com a arte, o nome,
- * as cartas e o preço em dourado. A arte do pack segue a do Pack Studio.
+ * Vitrine de packs da /loja: estética street-art FutHub (faixa verde-lima, cartões com borda giz,
+ * arte dos packs, contagem e preço). A arte do pack segue a do Pack Studio.
  */
-const NEON = INK.success;
+const NEON = INK.lime;
 const GOLD = INK.gold;
 const MARGIN = 34;
 const TILE_TOP = 176;
@@ -384,12 +389,36 @@ function header(context: Ctx, page: number, totalPages: number, count: number): 
   backdrop(context);
   masthead(context, 'Loja', undefined, NEON, bag);
   pagination(context, page, totalPages);
-  eyebrow(context, 'Vitrine', MARGIN + 2, 100);
-  const title = write(context, 'PACKS', MARGIN, 138, display(66, 700), INK.white, 'left', -0.5);
+  // Faixa de tinta verde-lima com "PACKS" em brush preto (mantendo TILE_TOP = 176 livre abaixo)
+  const titleText = 'LOJA DE PACKS';
+  context.font = brush(44);
+  const swipeW = context.measureText(titleText).width + 52;
+  crown(context, 42 + swipeW - 32, 78, 26, 'rgba(255,255,255,0.82)', -0.14);
+  paintSwipe(context, MARGIN + 6, 92, swipeW, 50, NEON, true);
+  context.save();
+  context.translate(MARGIN + 28, 118);
+  context.rotate(-0.022);
+  write(context, titleText, 0, 0, brush(44), INK.canvas, 'left');
+  context.restore();
   if (count === 0) return;
-  write(context, twoDigits(count), MARGIN + title + 12, 120, mono(18, 600), GOLD, 'left', 1);
+  const countX = MARGIN + swipeW + 46;
+  box(context, countX, 102, 46, 30, 15);
+  context.fillStyle = 'rgba(22, 22, 28, 0.9)';
+  context.fill();
+  context.strokeStyle = alpha(GOLD, 0.5);
+  context.lineWidth = 1.2;
+  context.stroke();
+  write(context, twoDigits(count), countX + 23, 118, mono(14, 700), GOLD, 'center', 1);
   down(context, W - MARGIN - 6, 146, NEON);
-  write(context, 'Escolha um pack no menu abaixo', W - MARGIN - 22, 146, ui(15), INK.body, 'right');
+  write(
+    context,
+    'Escolha um pack no menu abaixo',
+    W - MARGIN - 22,
+    146,
+    ui(15, 500),
+    INK.body,
+    'right',
+  );
 }
 
 /** Nome em condensada: encolhe até 24 px e só então corta. */
@@ -501,19 +530,21 @@ function empty(context: Ctx): void {
   context.save();
   box(context, MARGIN, TILE_TOP, w, TILE_HEIGHT, 14);
   context.clip();
-  glow(context, cx, TILE_TOP + 166, 300, GOLD, 0.14);
-  sealedPack(context, cx - 92, TILE_TOP + 176, 78, 112, false);
-  sealedPack(context, cx + 92, TILE_TOP + 176, 78, 112, false);
-  sealedPack(context, cx, TILE_TOP + 162, 100, 144, true);
+  glow(context, cx, TILE_TOP + 160, 300, NEON, 0.14);
+  sealedPack(context, cx, TILE_TOP + 150, 116, 162, false);
   context.restore();
-  eyebrow(context, 'Vitrine vazia', cx, TILE_TOP + 286, NEON, 'center');
-  write(context, 'NOVOS PACKS EM BREVE', cx, TILE_TOP + 336, display(66, 700), INK.white, 'center');
+  eyebrow(context, 'Vitrine vazia', cx, TILE_TOP + 272, NEON, 'center');
+  const emptyTitle = 'NOVOS PACKS EM BREVE';
+  const emptyW = write(context, emptyTitle, cx, TILE_TOP + 324, brush(48), INK.white, 'center');
+  burstLines(context, cx - emptyW / 2 - 22, TILE_TOP + 324, 24, NEON, 'left');
+  burstLines(context, cx + emptyW / 2 + 22, TILE_TOP + 324, 24, NEON, 'right');
+  chalkUnderline(context, cx - emptyW * 0.42, TILE_TOP + 354, emptyW * 0.84, NEON);
   write(
     context,
     'Volte mais tarde para conferir os lançamentos.',
     cx,
-    TILE_TOP + 390,
-    ui(16),
+    TILE_TOP + 398,
+    ui(17, 500),
     INK.body,
     'center',
   );

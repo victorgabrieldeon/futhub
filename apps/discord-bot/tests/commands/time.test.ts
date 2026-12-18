@@ -323,7 +323,7 @@ test('executa campanha, fila, resultado e nova busca na aba Liga', async (contex
   assert.match(body(result.messages), /# 🏆 VITÓRIA!/);
   assert.match(body(result.messages), /## slipher-tester 2 × 1 Rival/);
   assert.match(body(result.messages), /Resultado:.*Vitória/);
-  assert.match(JSON.stringify(result.messages), /"accent_color":2071893/);
+  assert.match(JSON.stringify(result.messages), /"accent_color":11072768/);
   assert.match(body(result.messages), /42'` \S+ Titular 1 abriu o placar/);
 
   bot.reset();
@@ -539,7 +539,7 @@ test('mostra a carta completa do jogador e mantém fallback sem imagem', async (
   assert.deepEqual([...renderedContext.getImageData(850, 640, 1, 1).data], [211, 0, 5, 255]);
 });
 
-test('carrega cartas do MinIO pelo endereço interno no cluster', async () => {
+test('carrega cartas do S3 pelo endereço interno no cluster', async () => {
   const originalFetch = globalThis.fetch;
   const originalPublicUrl = process.env.MINIO_PUBLIC_URL;
   const originalInternalUrl = process.env.MINIO_INTERNAL_URL;
@@ -551,7 +551,7 @@ test('carrega cartas do MinIO pelo endereço interno no cluster', async () => {
     return new Response(card.toBuffer('image/png'), { headers: { 'content-type': 'image/png' } });
   };
   process.env.MINIO_PUBLIC_URL = 'http://s3.futhub.localhost:8080';
-  process.env.MINIO_INTERNAL_URL = 'http://minio:9000';
+  process.env.MINIO_INTERNAL_URL = 'http://s3:9000';
 
   try {
     await renderTeamImage({
@@ -586,7 +586,7 @@ test('carrega cartas do MinIO pelo endereço interno no cluster', async () => {
     process.env.MINIO_INTERNAL_URL = originalInternalUrl;
   }
 
-  assert.equal(requestedUrl, 'http://minio:9000/cards/player.png');
+  assert.equal(requestedUrl, 'http://s3:9000/cards/player.png');
 });
 
 test('aba Packs desenha a arte salva de cada pack', async (context) => {

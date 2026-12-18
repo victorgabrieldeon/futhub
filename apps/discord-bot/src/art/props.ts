@@ -1,5 +1,18 @@
 import type { TeamResponse } from '../features/team/team-session.js';
-import { type Ctx, INK, type Icon, alpha, box, display, glow, gradient, write } from './kit.js';
+import {
+  type Ctx,
+  INK,
+  type Icon,
+  alpha,
+  box,
+  brush,
+  burstLines,
+  crown,
+  display,
+  glow,
+  gradient,
+  write,
+} from './kit.js';
 
 /**
  * Ícones e ilustrações vetoriais das imagens: moedas, pack, escudo da divisão, prancheta tática,
@@ -232,40 +245,101 @@ export function crowd(context: Ctx, x: number, base: number, color: string): voi
 }
 
 export function pack(context: Ctx, x: number, y: number, w: number, h: number, lit: boolean): void {
+  const accent = lit ? INK.gold : INK.lime;
   context.save();
   context.translate(x, y);
+  // Traços de energia ao redor do pack (como na referência)
+  burstLines(context, -w * 0.64, -h * 0.04, w * 0.28, accent, 'left');
+  burstLines(context, w * 0.64, -h * 0.04, w * 0.28, accent, 'right');
+
   context.rotate(0.14);
-  if (lit) glow(context, 0, 0, w * 1.1, INK.gold, 0.2);
-  box(context, -w / 2, -h / 2, w, h, 6);
+  glow(context, 0, 0, w * 1.15, accent, lit ? 0.26 : 0.14);
+
+  // Sombra de quadrinho atrás do pack
+  box(context, -w / 2 + 5, -h / 2 + 7, w, h, 8);
+  context.fillStyle = 'rgba(0,0,0,0.55)';
+  context.fill();
+
+  // Corpo principal do pacote (grafite metálico + estilo HQ da referência)
+  box(context, -w / 2, -h / 2, w, h, 7);
   context.fillStyle = lit
     ? gradient(context, -w / 2, -h / 2, w / 2, h / 2, [
-        [0, '#8a6514'],
-        [0.45, '#3d2c08'],
-        [1, '#1d1504'],
+        [0, '#46370f'],
+        [0.45, '#1b160c'],
+        [1, '#0d0d10'],
       ])
-    : 'rgba(255,255,255,0.04)';
+    : gradient(context, -w / 2, -h / 2, w / 2, h / 2, [
+        [0, '#2a2a33'],
+        [0.45, '#14141a'],
+        [1, '#0c0c10'],
+      ]);
   context.fill();
-  context.strokeStyle = lit ? alpha(INK.gold, 0.6) : 'rgba(255,255,255,0.1)';
-  context.lineWidth = 1.5;
+
+  // Recorte interno para brilho diagonal e raio lima/dourado na base
+  context.save();
+  box(context, -w / 2, -h / 2, w, h, 7);
+  context.clip();
+
+  // Faixa clara metálica diagonal (como na referência)
+  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.beginPath();
+  context.moveTo(-w * 0.6, -h * 0.08);
+  context.lineTo(w * 0.28, -h * 0.56);
+  context.lineTo(w * 0.52, -h * 0.56);
+  context.lineTo(-w * 0.36, h * 0.16);
+  context.closePath();
+  context.fill();
+
+  // Faixa/raio diagonal street-art no canto inferior
+  context.fillStyle = accent;
+  context.beginPath();
+  context.moveTo(-w * 0.48, h * 0.42);
+  context.lineTo(w * 0.12, h * 0.14);
+  context.lineTo(w * 0.04, h * 0.26);
+  context.lineTo(w * 0.52, h * 0.18);
+  context.lineTo(w * 0.52, h * 0.52);
+  context.lineTo(-w * 0.52, h * 0.52);
+  context.closePath();
+  context.fill();
+
+  // Sombra escura sobre parte do raio para contraste HQ
+  context.fillStyle = 'rgba(13,13,16,0.68)';
+  context.beginPath();
+  context.moveTo(-w * 0.5, h * 0.34);
+  context.lineTo(w * 0.48, h * 0.42);
+  context.lineTo(w * 0.48, h * 0.52);
+  context.lineTo(-w * 0.5, h * 0.52);
+  context.closePath();
+  context.fill();
+  context.restore();
+
+  // Contorno externo nítido branco/prata
+  box(context, -w / 2, -h / 2, w, h, 7);
+  context.strokeStyle = lit ? alpha(INK.gold, 0.85) : 'rgba(255,255,255,0.78)';
+  context.lineWidth = Math.max(1.8, w * 0.022);
   context.stroke();
+
+  // Lacre serrilhado superior e inferior (efeito embalagem metalizada)
   for (const edge of [-1, 1]) {
-    context.fillStyle = lit ? alpha(INK.gold, 0.35) : 'rgba(255,255,255,0.06)';
-    context.fillRect(-w / 2 + 4, edge * (h / 2 - 9) - 2, w - 8, 4);
+    const sy = edge * (h / 2 - 8);
+    context.fillStyle = 'rgba(255,255,255,0.22)';
+    context.fillRect(-w / 2 + 2, sy - 5, w - 4, 10);
+    context.strokeStyle = 'rgba(13,13,16,0.55)';
+    context.lineWidth = 1;
+    for (let rx = -w / 2 + 6; rx < w / 2 - 4; rx += 5) {
+      context.beginPath();
+      context.moveTo(rx, sy - 5);
+      context.lineTo(rx, sy + 5);
+      context.stroke();
+    }
   }
-  context.transform(1, 0, -0.14, 1, 0, 0);
-  box(context, -w * 0.22, -w * 0.2, w * 0.44, w * 0.4, 3);
-  context.strokeStyle = lit ? alpha(INK.gold, 0.7) : 'rgba(255,255,255,0.12)';
-  context.stroke();
-  write(
-    context,
-    'FH',
-    0,
-    2,
-    display(w * 0.3, 700),
-    lit ? alpha(INK.gold, 0.8) : 'rgba(255,255,255,0.15)',
-    'center',
-    -1,
-  );
+
+  // Coroas rabiscadas no topo do pack (uma branca à esquerda, uma acesa à direita)
+  crown(context, -w * 0.24, -h * 0.28, w * 0.2, 'rgba(255,255,255,0.72)', -0.18);
+  crown(context, w * 0.24, -h * 0.26, w * 0.22, accent, 0.14);
+
+  // Monograma FH em brush branco bem forte no centro
+  write(context, 'FH', 0, 2, brush(w * 0.42), INK.white, 'center');
   context.restore();
 }
 

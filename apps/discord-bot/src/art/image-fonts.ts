@@ -3,6 +3,7 @@ import { GlobalFonts } from '@napi-rs/canvas';
 
 export const imageFont = 'Fira Sans';
 export const displayFont = 'Barlow Condensed';
+export const brushFont = 'Knewave';
 export const interfaceFont = 'Inter';
 export const monoFont = 'JetBrains Mono';
 
@@ -13,6 +14,7 @@ const fontFiles = [
   'BarlowCondensed-Medium.ttf',
   'BarlowCondensed-SemiBold.ttf',
   'BarlowCondensed-Bold.ttf',
+  'Knewave-Regular.ttf',
   'Inter-Regular.ttf',
   'Inter-Medium.ttf',
   'Inter-SemiBold.ttf',

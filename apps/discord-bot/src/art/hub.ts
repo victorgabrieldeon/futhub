@@ -12,8 +12,11 @@ import {
   badge,
   bar,
   box,
+  brush,
   canvas,
+  chalkUnderline,
   crop,
+  crown,
   display,
   fit,
   glow,
@@ -48,10 +51,11 @@ import {
 import { remoteImage } from './remote-image.js';
 
 /**
- * Painel do início: noite de estádio em verde, cartões com ícone, ilustração e seta, como a tela
- * principal de um jogo de futebol. Tudo é desenhado em vetor; a única imagem externa é o avatar.
+ * Painel do início: estética street-art FutHub (grafite escuro, verde-lima neon e roxo elétrico),
+ * sem sidebar. Tudo é desenhado em vetor; a única imagem externa é o avatar.
  */
-const NEON = INK.success;
+const NEON = INK.lime;
+const PURPLE = INK.purple;
 const GOLD = INK.gold;
 const BLUE = INK.info;
 const BG = INK.canvas;
@@ -96,34 +100,35 @@ function silhouette(context: Ctx, x: number, y: number): void {
   context.bezierCurveTo(x - 84, y + 78, x - 62, y + 70, x - 14, y + 56);
   context.closePath();
   context.fillStyle = gradient(context, x - 120, y, x + 120, y + 260, [
-    [0, 'rgba(18, 30, 24, 0.55)'],
-    [1, 'rgba(6, 10, 8, 0.2)'],
+    [0, 'rgba(30, 30, 40, 0.45)'],
+    [1, 'rgba(13, 13, 16, 0.12)'],
   ]);
   context.fill();
-  context.strokeStyle = alpha(NEON, 0.08);
+  context.strokeStyle = alpha(PURPLE, 0.14);
   context.lineWidth = 1.5;
   context.stroke();
   context.clip();
-  write(context, '10', x + 2, y + 170, display(96, 700), 'rgba(255,255,255,0.05)', 'center');
+  write(context, '10', x + 2, y + 170, brush(90), 'rgba(255,255,255,0.05)', 'center');
   context.restore();
 }
 
 // ── Blocos ──────────────────────────────────────────────────────────────────────────────
 
-/** Nome com a pontuação acesa em verde, como `VICTOR.DEV`. */
+/** Nome em brush street-art com pontuação acesa em verde-lima, como `VICTOR.DEV`. */
 function playerName(context: Ctx, name: string, x: number, y: number, maxWidth: number) {
-  let size = 78;
-  context.font = display(size, 700);
-  while (size > 40 && context.measureText(name).width > maxWidth) {
+  let size = 56;
+  context.font = brush(size);
+  while (size > 28 && context.measureText(name).width > maxWidth) {
     size -= 2;
-    context.font = display(size, 700);
+    context.font = brush(size);
   }
-  const value = crop(context, name, maxWidth, display(size, 700));
+  const value = crop(context, name, maxWidth, brush(size));
   let cursor = x;
   for (const part of value.match(/[\p{L}\p{N}]+|[^\p{L}\p{N}]+/gu) ?? []) {
     const lit = !/[\p{L}\p{N}]/u.test(part) && part !== '…';
-    cursor += write(context, part, cursor, y, display(size, 700), lit ? NEON : INK.white);
+    cursor += write(context, part, cursor, y, brush(size), lit ? NEON : INK.white);
   }
+  chalkUnderline(context, x, y + size * 0.52, Math.min(cursor - x, 260), alpha(NEON, 0.6));
 }
 
 async function profile(context: Ctx, identity: DiscordIdentityDto, team: TeamResponse) {
@@ -146,7 +151,7 @@ async function profile(context: Ctx, identity: DiscordIdentityDto, team: TeamRes
   context.save();
   context.beginPath();
   context.arc(cx, cy, r, 0, Math.PI * 2);
-  context.fillStyle = '#16211b';
+  context.fillStyle = '#1d1d26';
   context.fill();
   context.clip();
   if (image) context.drawImage(image, cx - r, cy - r, r * 2, r * 2);
@@ -156,26 +161,36 @@ async function profile(context: Ctx, identity: DiscordIdentityDto, team: TeamRes
       identity.name.slice(0, 1).toUpperCase(),
       cx,
       cy + 3,
-      display(r, 700),
+      brush(r * 0.9),
       INK.white,
       'center',
     );
   context.restore();
+  crown(context, cx - r * 0.62, cy - r * 0.92, 26, NEON, -0.32);
 
   const bx = cx + r * 0.72;
   const by = cy + r * 0.72;
   context.beginPath();
   context.arc(bx, by, 19, 0, Math.PI * 2);
-  context.fillStyle = BG;
+  context.fillStyle = NEON;
   context.fill();
-  context.strokeStyle = NEON;
-  context.lineWidth = 2.5;
+  context.strokeStyle = BG;
+  context.lineWidth = 3;
   context.stroke();
-  fit(context, String(team.profile.level), bx, by + 1, 28, 22, INK.white, 'center');
+  fit(context, String(team.profile.level), bx, by + 1, 28, 22, INK.canvas, 'center');
 
   write(context, 'JOGADOR', 256, 108, mono(13, 600), NEON, 'left', 3);
-  playerName(context, identity.name.toUpperCase(), 254, 150, 520);
-  write(context, `NÍVEL ${team.profile.level}`, 258, 206, mono(15, 700), NEON, 'left', 2.5);
+  playerName(context, identity.name.toUpperCase(), 254, 148, 520);
+  write(
+    context,
+    `NÍVEL ${team.profile.level}`,
+    258,
+    206,
+    mono(15, 700),
+    INK.purpleLight,
+    'left',
+    2.5,
+  );
   write(
     context,
     `${fmt(team.profile.xp)} / ${fmt(team.profile.nextLevelXp)} XP`,
@@ -187,7 +202,7 @@ async function profile(context: Ctx, identity: DiscordIdentityDto, team: TeamRes
     1,
   );
   const ratio = team.profile.nextLevelXp > 0 ? team.profile.xp / team.profile.nextLevelXp : 1;
-  bar(context, 258, 222, 508, 13, ratio, NEON);
+  bar(context, 258, 222, 508, 13, ratio, PURPLE);
 }
 
 function profit(context: Ctx, team: TeamResponse): void {
@@ -197,17 +212,7 @@ function profit(context: Ctx, team: TeamResponse): void {
   const y = 96;
   const w = RIGHT - x;
   const h = 156;
-  glow(context, x + w / 2, y + h / 2, w * 0.7, accent, 0.12);
-  box(context, x, y, w, h, 14);
-  context.fillStyle = gradient(context, x, y, x + w, y + h, [
-    [0, alpha(accent, 0.16)],
-    [0.5, 'rgba(14, 14, 10, 0.94)'],
-    [1, 'rgba(10, 9, 6, 0.96)'],
-  ]);
-  context.fill();
-  context.strokeStyle = alpha(accent, 0.75);
-  context.lineWidth = 1.8;
-  context.stroke();
+  raised(context, x, y, w, h, accent);
 
   const gold = ['#f1c453', '#b47a12', '#5e3c06'] as const;
   coinStack(context, x + 42, y + 118, 7, 21, gold);
@@ -258,9 +263,9 @@ function tile(context: Ctx, x: number, y: number, w: number, h: number, item: Ti
   context.clip();
   item.art(context, x, y, w, h);
   context.fillStyle = gradient(context, x, 0, x + w * 0.75, 0, [
-    [0, 'rgba(10, 15, 12, 0.75)'],
-    [0.55, 'rgba(10, 15, 12, 0.35)'],
-    [1, 'rgba(10, 15, 12, 0)'],
+    [0, 'rgba(16, 16, 22, 0.8)'],
+    [0.55, 'rgba(16, 16, 22, 0.36)'],
+    [1, 'rgba(16, 16, 22, 0)'],
   ]);
   context.fillRect(x, y, w, h);
   context.restore();
@@ -276,7 +281,7 @@ function tile(context: Ctx, x: number, y: number, w: number, h: number, item: Ti
 function tiles(context: Ctx, team: TeamResponse): void {
   const packs = team.packs.reduce((total, item) => total + item.quantity, 0);
   const slots = team.formation.slots.length || 11;
-  const green = ['#1c5a36', '#0f3520', '#061a0f'] as const;
+  const green = ['#89cc00', '#4f7a00', '#1d2e00'] as const;
   const items: Tile[] = [
     {
       label: 'Saldo',
@@ -295,8 +300,8 @@ function tiles(context: Ctx, team: TeamResponse): void {
       value: fmt(team.inventoryCount),
       caption: team.inventoryCount === 1 ? 'jogador' : 'jogadores',
       icon: peopleIcon,
-      accent: NEON,
-      art: (ctx, x, y, w, h) => crowd(ctx, x + w * 0.7, y + h + 4, 'rgba(30, 44, 37, 0.9)'),
+      accent: PURPLE,
+      art: (ctx, x, y, w, h) => crowd(ctx, x + w * 0.7, y + h + 4, 'rgba(42, 42, 54, 0.9)'),
     },
     {
       label: 'Packs',
@@ -305,7 +310,7 @@ function tiles(context: Ctx, team: TeamResponse): void {
       icon: cardsIcon,
       accent: packs ? GOLD : NEON,
       number: packs ? GOLD : undefined,
-      art: (ctx, x, y, w, h) => pack(ctx, x + w * 0.74, y + h * 0.56, 86, 124, packs > 0),
+      art: (ctx, x, y, w, h) => pack(ctx, x + w * 0.72, y + h * 0.6, 74, 106, packs > 0),
     },
     {
       label: 'Força',
@@ -345,7 +350,7 @@ function league(context: Ctx, state: LeaguePanelState | null): void {
   const record: [string, number, string][] = [
     ['V', status.wins, NEON],
     ['E', status.draws, GOLD],
-    ['D', status.losses, '#ef4444'],
+    ['D', status.losses, INK.danger],
   ];
   record.forEach(([label, value, tone], index) => {
     const cx = x + 162 + index * 74;
@@ -414,8 +419,8 @@ function missionsPanel(context: Ctx, missions: MissionsResponse | null): void {
   context.strokeRect(x + w - 80, y + 40, 140, 160);
   context.restore();
 
-  clipboardIcon(context, x + 32, y + 33, INK.body);
-  write(context, 'MISSÕES', x + 52, y + 34, mono(13, 500), INK.body, 'left', 3);
+  clipboardIcon(context, x + 32, y + 33, INK.purpleLight);
+  write(context, 'MISSÕES', x + 52, y + 34, mono(13, 600), INK.body, 'left', 3);
 
   const list = missions?.missions ?? [];
   if (list.length === 0) {
@@ -475,7 +480,7 @@ function missionsPanel(context: Ctx, missions: MissionsResponse | null): void {
       INK.body,
       'right',
     );
-    bar(context, x + 28, y + 154, w - 56, 10, next.progress / Math.max(1, next.goal), NEON);
+    bar(context, x + 28, y + 154, w - 56, 10, next.progress / Math.max(1, next.goal), PURPLE);
   } else write(context, 'Todas concluídas!', x + 28, y + 140, ui(18, 600), NEON);
 }
 
@@ -488,9 +493,9 @@ export async function hubImage({
   const { canvas: target, context } = canvas();
   backdrop(context, (scene) => silhouette(scene, 700, 12));
   masthead(context, 'Início', undefined, NEON, home);
-  pill(context, `NÍVEL ${team.profile.level}`, 88);
+  pill(context, `NÍVEL ${team.profile.level}`, 88, PURPLE);
   const ratio = team.profile.nextLevelXp > 0 ? team.profile.xp / team.profile.nextLevelXp : 1;
-  bar(context, RIGHT - 90, 44, 72, 5, ratio, NEON);
+  bar(context, RIGHT - 90, 42, 72, 6, ratio, PURPLE);
   await profile(context, identity, team);
   profit(context, team);
   tiles(context, team);

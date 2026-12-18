@@ -19,7 +19,7 @@ import {
 } from './kit.js';
 import { clipboardIcon, clock, coinsIcon, peopleIcon, trophy } from './props.js';
 
-const NEON = INK.success;
+const NEON = INK.lime;
 const GOLD = INK.gold;
 const RED = INK.danger;
 const TOP = 92;
@@ -57,23 +57,23 @@ function stadium(context: Ctx, cx: number, cy: number, level: number, maxLevel: 
     context.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
     context.fillStyle = on
       ? gradient(context, cx, cy - ry, cx, cy + ry, [
-          [0, alpha(NEON, 0.22 - index * 0.025)],
-          [1, 'rgba(6, 14, 10, 0.9)'],
+          [0, alpha(NEON, 0.2 - index * 0.02)],
+          [1, 'rgba(18, 18, 24, 0.92)'],
         ])
-      : 'rgba(255,255,255,0.025)';
+      : 'rgba(255,255,255,0.03)';
     context.fill();
-    context.strokeStyle = on ? alpha(NEON, 0.55) : 'rgba(255,255,255,0.1)';
-    context.lineWidth = on ? 1.5 : 1;
+    context.strokeStyle = on ? alpha(NEON, 0.65) : 'rgba(255,255,255,0.12)';
+    context.lineWidth = on ? 1.6 : 1;
     context.stroke();
   }
   context.beginPath();
   context.ellipse(cx, cy, 80, 28, 0, 0, Math.PI * 2);
   context.fillStyle = gradient(context, cx, cy - 28, cx, cy + 28, [
-    [0, '#1b6b3c'],
-    [1, '#0d3d21'],
+    [0, '#2a3d0a'],
+    [1, '#141c08'],
   ]);
   context.fill();
-  context.strokeStyle = alpha(INK.white, 0.35);
+  context.strokeStyle = alpha(NEON, 0.55);
   context.lineWidth = 1;
   context.beginPath();
   context.ellipse(cx, cy, 58, 18, 0, 0, Math.PI * 2);
@@ -183,7 +183,7 @@ function sponsorPanel(context: Ctx, club: ClubResponse, x: number, w: number): v
     w - 56,
     12,
     sponsor.weeklyMatches / Math.max(1, sponsor.weeklyGoal),
-    sponsor.completed ? NEON : GOLD,
+    sponsor.completed ? NEON : INK.purple,
   );
 
   context.fillStyle = 'rgba(255,255,255,0.1)';
@@ -191,7 +191,7 @@ function sponsorPanel(context: Ctx, club: ClubResponse, x: number, w: number): v
   write(context, 'PAGAMENTO', x + 28, y + 262, mono(11, 500), INK.mute, 'left', 2);
   write(context, `+${fmt(sponsor.payout)}`, x + 28, y + 310, display(52, 700), GOLD);
   const status = sponsor.completed ? 'META CONCLUÍDA' : 'EM ANDAMENTO';
-  const tone = sponsor.completed ? NEON : INK.info;
+  const tone = sponsor.completed ? NEON : INK.purpleLight;
   write(context, 'STATUS', x + w / 2, y + 262, mono(11, 500), INK.mute, 'left', 2);
   context.font = mono(13, 600);
   context.letterSpacing = '2px';

@@ -17,11 +17,16 @@ import {
   badge,
   bar,
   box,
+  brush,
+  burstLines,
   canvas,
+  chalkUnderline,
   crop,
+  crown,
   display,
   eyebrow,
   fit,
+  fitBrush,
   frame,
   glow,
   gradient,
@@ -128,19 +133,11 @@ export function lucroImage(
     582,
     467,
     mono(12, 600),
-    INK.success,
+    INK.purpleLight,
     'right',
     1,
   );
-  bar(
-    context,
-    58,
-    598,
-    524,
-    12,
-    progression.xp / Math.max(1, progression.nextLevelXp),
-    INK.success,
-  );
+  bar(context, 58, 598, 524, 12, progression.xp / Math.max(1, progression.nextLevelXp), INK.purple);
 
   raised(context, 626, 96, 540, 544);
   badge(context, 662, 134, INK.success);
@@ -252,6 +249,7 @@ export function levelUpImage(
     const a = -Math.PI / 2 + angle;
     starIcon(context, W / 2 + Math.cos(a) * 128, 300 + Math.sin(a) * 128, INK.gold);
   }
+  crown(context, W / 2 + 124, 174, 40, INK.lime, 0.24);
   fit(context, String(progression.level), W / 2, 288, 200, 150, INK.white, 'center');
   write(context, 'NÍVEL', W / 2, 382, mono(14, 600), INK.gold, 'center', 4);
 
@@ -324,7 +322,8 @@ export async function walkoutImage(
     'left',
     3,
   );
-  write(context, tier.label.toUpperCase(), 60, 560, display(54, 700), tier.color, 'left', 2);
+  const tierW = write(context, tier.label.toUpperCase(), 60, 560, brush(46), tier.color, 'left');
+  if (tier.rank >= 3) crown(context, 60 + tierW + 18, 530, 30, INK.lime, 0.2);
   if (others > 0 && reveal === 'full')
     write(
       context,
@@ -366,14 +365,7 @@ export async function packResultImage(pack: PackLook, cards: readonly CardFace[]
     }),
   );
   if (rows === 1) {
-    write(
-      context,
-      crop(context, pack.name.toUpperCase(), 700, display(40, 700)),
-      40,
-      112,
-      display(40, 700),
-      INK.white,
-    );
+    fitBrush(context, pack.name.toUpperCase(), 40, 112, 700, 34, INK.white, 'left');
     write(
       context,
       `${Math.round(cards.reduce((sum, card) => sum + card.overall, 0) / Math.max(1, cards.length))} DE MÉDIA`,
@@ -403,24 +395,28 @@ export async function myPacksImage(
 ): Promise<Buffer> {
   const { canvas: target, context } = canvas();
   const total = packs.reduce((sum, pack) => sum + pack.quantity, 0);
-  frame(context, 'Meus packs', `${total} fechados`, INK.gold, cardsIcon);
+  frame(context, 'Meus packs', `${total} fechados`, total ? INK.gold : INK.lime, cardsIcon);
   const top = heading(
     context,
     'Meus packs',
-    total ? 'Clique em Abrir para revelar as cartas.' : undefined,
+    total ? 'Clique em abrir para revelar as cartas.' : 'Aqui estão todos os seus packs.',
   );
   const shown = packs.slice(0, 4);
   if (shown.length === 0) {
-    raised(context, 34, top + 10, 1_132, 450);
-    packProp(context, W / 2, top + 150, 120, 170, false);
-    write(context, 'NENHUM PACK FECHADO', W / 2, top + 310, display(56, 700), INK.white, 'center');
+    raised(context, 34, top + 14, 1_132, 446);
+    packProp(context, W / 2, top + 152, 118, 164, false);
+    const title = 'NENHUM PACK FECHADO';
+    const titleW = write(context, title, W / 2, top + 306, brush(46), INK.white, 'center');
+    burstLines(context, W / 2 - titleW / 2 - 22, top + 306, 26, INK.lime, 'left');
+    burstLines(context, W / 2 + titleW / 2 + 22, top + 306, 26, INK.lime, 'right');
+    chalkUnderline(context, W / 2 - titleW * 0.44, top + 334, titleW * 0.88, INK.lime);
     write(
       context,
       'Compre na loja ou ganhe completando missões.',
       W / 2,
-      top + 360,
-      ui(18),
-      INK.mute,
+      top + 378,
+      ui(18, 500),
+      INK.body,
       'center',
     );
     return png(target);
@@ -429,13 +425,13 @@ export async function myPacksImage(
   const start = (W - (shown.length * tile + (shown.length - 1) * 18)) / 2;
   for (const [index, pack] of shown.entries()) {
     const x = start + index * (tile + 18);
-    raised(context, x, top + 10, tile, 450);
-    await packArt(context, pack, x + (tile - 222) / 2, top + 24, 0.37);
-    fit(context, pack.name.toUpperCase(), x + 18, top + 362, tile - 36, 34, INK.white, 'left', 600);
-    box(context, x + 18, top + 396, 86, 40, 20);
-    context.fillStyle = INK.gold;
+    raised(context, x, top + 14, tile, 446, INK.lime);
+    await packArt(context, pack, x + (tile - 222) / 2, top + 28, 0.37);
+    fit(context, pack.name.toUpperCase(), x + 18, top + 366, tile - 36, 34, INK.white, 'left', 600);
+    box(context, x + 18, top + 400, 86, 40, 20);
+    context.fillStyle = INK.lime;
     context.fill();
-    write(context, `×${pack.quantity}`, x + 61, top + 417, display(28, 700), INK.canvas, 'center');
+    write(context, `×${pack.quantity}`, x + 61, top + 421, display(28, 700), INK.canvas, 'center');
   }
   if (packs.length > shown.length)
     write(
@@ -457,12 +453,14 @@ export async function purchaseImage(
   balance: number,
 ): Promise<Buffer> {
   const { canvas: target, context } = canvas();
-  frame(context, 'Loja', 'compra confirmada', INK.success, cardsIcon);
-  glow(context, 330, 380, 360, INK.gold, 0.35);
+  frame(context, 'Loja', 'compra confirmada', INK.lime, cardsIcon);
+  glow(context, 330, 380, 360, INK.lime, 0.3);
   await packArt(context, pack, 330 - 300 * 0.62, 380 - 400 * 0.62, 0.62);
-  write(context, 'COMPRA CONFIRMADA', 660, 170, mono(14, 600), INK.success, 'left', 4);
-  write(context, 'É SEU!', 656, 250, display(110, 700), INK.white, 'left', -2);
-  fit(context, pack.name.toUpperCase(), 660, 330, 480, 46, INK.gold, 'left', 600);
+  write(context, 'COMPRA CONFIRMADA', 660, 170, mono(14, 600), INK.lime, 'left', 4);
+  const titleW = write(context, 'É SEU!', 656, 246, brush(86), INK.white, 'left');
+  chalkUnderline(context, 656, 290, Math.min(titleW, 320), INK.lime);
+  crown(context, 656 + titleW + 24, 212, 30, INK.lime, 0.22);
+  fit(context, pack.name.toUpperCase(), 660, 332, 480, 44, INK.gold, 'left', 600);
   stat(
     context,
     660,
@@ -496,8 +494,9 @@ export async function packShowcaseImage(pack: PackLook): Promise<Buffer> {
   frame(context, 'Loja', 'detalhe do pack', INK.gold, cardsIcon);
   glow(context, 330, 380, 360, INK.gold, 0.3);
   await packArt(context, pack, 330 - 300 * 0.62, 380 - 400 * 0.62, 0.62);
-  write(context, 'PACK DE CARTAS', 660, 170, mono(14, 600), INK.gold, 'left', 4);
-  fit(context, pack.name.toUpperCase(), 656, 250, 500, 96, INK.white, 'left');
+  write(context, 'PACK DE CARTAS', 660, 170, mono(14, 600), INK.lime, 'left', 4);
+  const wTitle = fitBrush(context, pack.name.toUpperCase(), 656, 246, 500, 62, INK.white, 'left');
+  chalkUnderline(context, 656, 286, Math.min(wTitle, 380), INK.lime);
   stat(
     context,
     660,
@@ -523,7 +522,8 @@ export async function hireImage(card: CardFace, price: number, balance: number):
   glow(context, 300, 380, 360, tier.color, 0.45);
   await playerCard(context, card, 300 - 140, 380 - 196, 280);
   write(context, 'CONTRATAÇÃO FECHADA', 620, 170, mono(14, 600), tier.color, 'left', 4);
-  fit(context, card.name.toUpperCase(), 616, 250, 540, 96, INK.white, 'left');
+  const hiredW = fitBrush(context, card.name.toUpperCase(), 616, 244, 540, 62, INK.white, 'left');
+  chalkUnderline(context, 616, 282, Math.min(hiredW, 380), tier.color);
   write(
     context,
     `${card.overall} · ${card.position} · CARTA ${tier.label.toUpperCase()}`,
@@ -549,15 +549,10 @@ export async function marketImage(
   const top = heading(context, 'Contratar', 'Escolha um jogador no menu abaixo.');
   const shown = cards.slice(0, 5);
   if (shown.length === 0) {
-    write(
-      context,
-      'NENHUM JOGADOR COM ESTES FILTROS',
-      W / 2,
-      380,
-      display(52, 600),
-      INK.white,
-      'center',
-    );
+    raised(context, 34, top + 14, 1_132, 446);
+    const title = 'NENHUM JOGADOR COM ESTES FILTROS';
+    const titleW = fitBrush(context, title, W / 2, 376, 920, 42, INK.white, 'center');
+    chalkUnderline(context, W / 2 - titleW * 0.4, 408, titleW * 0.8, INK.lime);
     return png(target);
   }
   const width = 200;
@@ -600,7 +595,8 @@ export async function cardDetailImage(
     'left',
     4,
   );
-  fit(context, card.name.toUpperCase(), 616, 250, 540, 96, INK.white, 'left');
+  const detailW = fitBrush(context, card.name.toUpperCase(), 616, 244, 540, 62, INK.white, 'left');
+  chalkUnderline(context, 616, 282, Math.min(detailW, 380), tier.color);
   write(
     context,
     crop(context, `${card.position} · ${team}`, 540, display(30, 600)),
@@ -637,37 +633,50 @@ export function missionsImage(missions: MissionsResponse): Buffer {
     context,
     'Missões',
     `${done}/${missions.missions.length} concluídas`,
-    INK.info,
+    INK.purpleLight,
     clipboardIcon,
   );
   const top = heading(context, 'Missões', 'Lucro, packs, contratações e vendas contam progresso.');
   const shown = missions.missions.slice(0, 5);
   if (shown.length === 0) {
-    raised(context, 34, top + 10, 1_132, 450);
-    tactics(context, W / 2, top + 160);
-    write(context, 'Nenhuma missão ativa', W / 2, top + 290, ui(26, 600), INK.white, 'center');
+    raised(context, 34, top + 14, 1_132, 446);
+    tactics(context, W / 2, top + 156);
+    const emptyTitle = 'NENHUMA MISSÃO ATIVA';
+    const emptyW = write(context, emptyTitle, W / 2, top + 292, brush(44), INK.white, 'center');
+    burstLines(context, W / 2 - emptyW / 2 - 20, top + 292, 24, INK.lime, 'left');
+    burstLines(context, W / 2 + emptyW / 2 + 20, top + 292, 24, INK.lime, 'right');
+    chalkUnderline(context, W / 2 - emptyW * 0.4, top + 318, emptyW * 0.8, INK.purpleLight);
     write(
       context,
       'Conclua missões para ganhar recompensas e evoluir no FutHub.',
       W / 2,
-      top + 330,
-      ui(16),
-      INK.mute,
+      top + 358,
+      ui(16, 500),
+      INK.body,
       'center',
     );
   }
   shown.forEach((mission, index) => {
-    const y = top + 8 + index * 92;
+    const y = top + 12 + index * 92;
     const complete = mission.completed || mission.claimed;
-    raised(context, 34, y, 1_132, 80, complete ? INK.success : undefined);
+    raised(context, 34, y, 1_132, 80, complete ? INK.lime : undefined);
     if (complete) {
-      glow(context, 82, y + 40, 30, INK.success, 0.35);
-      check(context, 82, y + 40, 34, INK.success);
+      glow(context, 82, y + 40, 30, INK.lime, 0.35);
+      check(context, 82, y + 40, 34, INK.lime);
     } else {
-      badge(context, 82, y + 40, INK.info, 18);
-      clipboardIcon(context, 82, y + 40, INK.info);
+      badge(context, 82, y + 40, INK.purpleLight, 18);
+      clipboardIcon(context, 82, y + 40, INK.purpleLight);
     }
-    write(context, CADENCE[mission.cadence], 118, y + 24, mono(10, 600), INK.info, 'left', 2);
+    write(
+      context,
+      CADENCE[mission.cadence],
+      118,
+      y + 24,
+      mono(10, 600),
+      complete ? INK.lime : INK.purpleLight,
+      'left',
+      2,
+    );
     write(
       context,
       crop(context, mission.title, 520, ui(20, 600)),
@@ -677,14 +686,14 @@ export function missionsImage(missions: MissionsResponse): Buffer {
       complete ? INK.mute : INK.white,
     );
     const ratio = mission.goal > 0 ? Math.min(1, mission.progress / mission.goal) : 1;
-    bar(context, 680, y + 46, 260, 10, ratio, complete ? INK.success : INK.info);
+    bar(context, 680, y + 46, 260, 10, ratio, complete ? INK.lime : INK.purple);
     write(
       context,
       `${fmt(mission.progress)}/${fmt(mission.goal)}`,
       940,
       y + 26,
       mono(12, 600),
-      INK.mute,
+      INK.body,
       'right',
     );
     const reward = mission.reward
@@ -696,7 +705,7 @@ export function missionsImage(missions: MissionsResponse): Buffer {
       1_136,
       y + 42,
       display(26, 700),
-      complete ? INK.success : INK.gold,
+      complete ? INK.lime : INK.gold,
       'right',
     );
   });
@@ -734,17 +743,19 @@ export function missionCompleteImage(missions: readonly CompletedMissionDto[]): 
   );
   context.restore();
   starIcon(context, 300, 336, '#7a4c06');
-  write(context, 'MISSÃO CONCLUÍDA', 620, 170, mono(14, 600), INK.gold, 'left', 4);
-  write(
+  write(context, 'MISSÃO CONCLUÍDA', 620, 170, mono(14, 600), INK.lime, 'left', 4);
+  const doneW = fitBrush(
     context,
     missions.length > 1 ? `${missions.length} MISSÕES!` : 'MANDOU BEM!',
     616,
-    250,
-    display(96, 700),
+    244,
+    540,
+    72,
     INK.white,
     'left',
-    -1,
   );
+  chalkUnderline(context, 616, 286, Math.min(doneW, 380), INK.lime);
+  crown(context, 616 + doneW + 18, 210, 30, INK.gold, 0.2);
   missions.slice(0, 3).forEach((mission, index) => {
     const y = 330 + index * 96;
     raised(context, 620, y, 546, 80, INK.gold);
@@ -812,8 +823,18 @@ export function redeemImage(code: string, reward: string | null, balance?: numbe
   if (opened) rays(context, 320, 360, INK.gold, 14, 420);
   glow(context, 320, 360, 340, opened ? INK.gold : '#8b5cf6', 0.4);
   gift(context, 320, 380, opened);
-  write(context, `CÓDIGO ${code}`, 640, 170, mono(14, 600), INK.gold, 'left', 4);
-  fit(context, opened ? 'PRESENTE ABERTO' : 'ABRINDO…', 636, 250, 524, 90, INK.white);
+  write(context, `CÓDIGO ${code}`, 640, 170, mono(14, 600), INK.lime, 'left', 4);
+  const giftW = fitBrush(
+    context,
+    opened ? 'PRESENTE ABERTO' : 'ABRINDO…',
+    636,
+    246,
+    524,
+    60,
+    INK.white,
+    'left',
+  );
+  chalkUnderline(context, 636, 284, Math.min(giftW, 360), opened ? INK.gold : INK.purpleLight);
   if (opened) {
     fit(context, reward.replaceAll('*', '').toUpperCase(), 640, 340, 520, 64, INK.gold);
     if (balance !== undefined)
@@ -894,7 +915,9 @@ export async function leagueImage(
           : ['DERROTA', INK.danger];
     glow(context, 810, 330, 300, tint, 0.3);
     write(context, 'ÚLTIMA PARTIDA', 810, 160, mono(13, 600), INK.mute, 'center', 4);
-    write(context, label, 810, 232, display(90, 700), tint, 'center', 2);
+    const resW = write(context, label, 810, 228, brush(68), tint, 'center');
+    burstLines(context, 810 - resW / 2 - 20, 228, 26, tint, 'left');
+    burstLines(context, 810 + resW / 2 + 20, 228, 26, tint, 'right');
     write(
       context,
       `${match.homeGoals}  ×  ${match.awayGoals}`,
@@ -917,8 +940,9 @@ export async function leagueImage(
       2,
     );
   } else {
-    write(context, 'PRONTO PARA JOGAR', 810, 300, display(72, 700), INK.white, 'center');
-    write(context, 'Busque uma partida valendo pontos', 810, 370, ui(20), INK.body, 'center');
+    const readyW = write(context, 'PRONTO PARA JOGAR', 810, 296, brush(52), INK.white, 'center');
+    chalkUnderline(context, 810 - readyW * 0.42, 330, readyW * 0.84, INK.lime);
+    write(context, 'Busque uma partida valendo pontos', 810, 376, ui(20), INK.body, 'center');
   }
   return png(target);
 }
@@ -945,16 +969,21 @@ export function matchLobbyImage(
   );
   const modes = [
     ['league', 'LIGA', 'Vale pontos e divisão', INK.gold, trophy],
-    ['friendly', 'AMISTOSO', 'Contra outro jogador', INK.info, peopleIcon],
-    ['bots', 'CONTRA BOTS', 'Fácil · Médio · Difícil', INK.success, tactics],
+    ['friendly', 'AMISTOSO', 'Contra outro jogador', INK.purpleLight, peopleIcon],
+    ['bots', 'CONTRA BOTS', 'Fácil · Médio · Difícil', INK.lime, tactics],
   ] as const;
   modes.forEach(([value, title, subtitle, color, icon], index) => {
     const x = 34 + index * 382;
-    raised(context, x, 236, 368, 278, mode === value ? color : INK.hairline);
+    raised(context, x, 236, 368, 278, mode === value ? color : undefined);
     icon(context, x + 184, 300, color);
-    write(context, title, x + 184, 368, display(38, 700), INK.white, 'center');
-    write(context, subtitle, x + 184, 414, ui(18), INK.body, 'center');
-    if (mode === value) write(context, 'SELECIONADO', x + 184, 474, mono(12), color, 'center', 1);
+    write(context, title, x + 184, 368, brush(32), INK.white, 'center');
+    write(context, subtitle, x + 184, 416, ui(18), INK.body, 'center');
+    if (mode === value) {
+      box(context, x + 114, 456, 140, 32, 16);
+      context.fillStyle = color;
+      context.fill();
+      write(context, 'SELECIONADO', x + 184, 473, mono(11, 700), INK.canvas, 'center', 1.2);
+    }
   });
   const description =
     mode === 'bots'
@@ -1090,16 +1119,20 @@ export function testMatchImage(match: TestMatch, step: MatchFrame): Buffer {
       ? `Fim do primeiro tempo · ${match.home.name} ${homeGoals} × ${awayGoals} ${match.away.name}`
       : (current?.description ?? '');
   raised(context, 40, 470, 1_120, 160, tint);
-  fit(
+  const bannerW = fitBrush(
     context,
     banner,
     W / 2,
-    530,
-    1_060,
-    64,
+    528,
+    980,
+    50,
     goal || finished || chance ? tint : INK.white,
     'center',
   );
+  if (goal || won) {
+    burstLines(context, W / 2 - bannerW / 2 - 22, 528, 24, tint, 'left');
+    burstLines(context, W / 2 + bannerW / 2 + 22, 528, 24, tint, 'right');
+  }
   write(
     context,
     crop(context, description ?? '', 1_060, ui(20)),
@@ -1159,9 +1192,9 @@ export function helpImage(): Buffer {
   frame(context, 'Ajuda', 'como jogar', INK.success, ballIcon);
   const top = heading(context, 'Como jogar', 'Monte o elenco e suba de divisão.');
   const steps: [string, string, string, typeof coinsIcon][] = [
-    ['/lucro', 'Receba moedas', INK.success, coinsIcon],
+    ['/lucro', 'Receba moedas', INK.lime, coinsIcon],
     ['/loja', 'Compre packs', INK.gold, cardsIcon],
-    ['/abrir-pack', 'Revele cartas', '#8b5cf6', starIcon],
+    ['/abrir-pack', 'Revele cartas', INK.purpleLight, starIcon],
     ['/time', 'Escale 11', INK.info, peopleIcon],
     ['Liga', 'Jogue valendo', INK.danger, trophy],
   ];

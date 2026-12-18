@@ -1,6 +1,19 @@
 import { rarity } from '../core/juice.js';
 import { cardArt } from './card-art.js';
-import { type Ctx, INK, alpha, box, display, fit, glow, gradient, mono, write } from './kit.js';
+import {
+  type Ctx,
+  INK,
+  alpha,
+  box,
+  brush,
+  crown,
+  display,
+  fit,
+  glow,
+  gradient,
+  mono,
+  write,
+} from './kit.js';
 
 export type CardFace = Readonly<{
   name: string;
@@ -87,27 +100,26 @@ export async function playerCard(
 
   if (reveal === 'back') {
     box(context, x + 8 * unit, y + 8 * unit, width - 16 * unit, height - 16 * unit, 16 * unit);
-    context.strokeStyle = alpha('#ffffff', 0.45);
-    context.lineWidth = 2 * unit;
+    context.strokeStyle = alpha(INK.lime, 0.55);
+    context.lineWidth = 2.2 * unit;
     context.stroke();
-    glow(context, x + width / 2, y + height / 2, width * 0.6, INK.white, 0.12);
-    write(
+    glow(context, x + width / 2, y + height / 2, width * 0.6, INK.lime, 0.15);
+    crown(
       context,
-      'FH',
-      x + width / 2,
-      y + height / 2,
-      display(110 * unit, 700),
-      alpha('#ffffff', 0.85),
-      'center',
-      -4,
+      x + width / 2 + 34 * unit,
+      y + height / 2 - 58 * unit,
+      36 * unit,
+      INK.lime,
+      0.18,
     );
+    write(context, 'FH', x + width / 2, y + height / 2, brush(96 * unit), INK.white, 'center');
     write(
       context,
       'FUTHUB',
       x + width / 2,
       y + height - 34 * unit,
-      mono(12 * unit),
-      INK.mute,
+      mono(12 * unit, 600),
+      INK.lime,
       'center',
       4,
     );
@@ -148,9 +160,11 @@ export async function playerCard(
   }
 
   box(context, x + 8 * unit, y + 8 * unit, width - 16 * unit, height - 16 * unit, 16 * unit);
-  context.strokeStyle = alpha('#ffffff', 0.45);
-  context.lineWidth = 2 * unit;
+  context.strokeStyle = alpha('#ffffff', 0.58);
+  context.lineWidth = 2.2 * unit;
   context.stroke();
+  if (tier.rank >= 3 && reveal === 'full')
+    crown(context, x + width - 30 * unit, y + 28 * unit, 22 * unit, INK.lime, 0.18);
 
   const left = x + 24 * unit;
   const showOverall = reveal === 'overall' || reveal === 'full';
